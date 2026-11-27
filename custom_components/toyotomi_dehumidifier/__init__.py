@@ -10,7 +10,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 DOMAIN = "toyotomi_dehumidifier"
-PLATFORMS = ["sensor", "binary_sensor", "humidifier", "select"]
+PLATFORMS = ["sensor", "binary_sensor", "humidifier", "select", "button"]
 LOGGER = logging.getLogger(__name__)
 COLS = ["Pow", "Dmod", "Dwet", "WdSpd", "DwatFul", "DwatSen", "AllErr"]
 IV = bytes.fromhex("5440784449675a516c5e6313")
@@ -73,10 +73,12 @@ class ToyotomiClient:
 
     def command(self, values):
         # Allow only fields and values observed on this device.
-        if not values or set(values) - {"Pow", "Dwet", "Dmod", "WdSpd"}:
+        if not values or set(values) - {"Pow", "Dwet", "Dmod", "WdSpd", "Dfltr"}:
             raise ValueError("Unsupported command")
         if any(type(value) is not int for value in values.values()):
             raise ValueError("Commands require integer values")
+        if "Dfltr" in values and values["Dfltr"] != 0:
+            raise ValueError("The filter alert can only be reset (0)")
         if "Pow" in values and values["Pow"] not in (0, 1):
             raise ValueError("Invalid power")
         if "Dwet" in values and values["Dwet"] not in range(3, 14):

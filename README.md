@@ -20,6 +20,7 @@ device directly over your LAN (UDP port 7000, Gree GCM protocol). No account, no
 | `sensor` Target humidity | Target as reported by the device (attributes show the raw values) |
 | `binary_sensor` Tank full | **On (problem) when the water tank/bin is full**, Off when OK. Use it for a notification, e.g. "Empty the dehumidifier" |
 | `binary_sensor` Filter clean needed | **On (problem) when the device asks for the filter to be cleaned** (field `Dfltr`), Off after you reset the alert in the EWPE Smart app. Shows *unknown* on models that do not report it |
+| `button` Reset filter alert | Clears the "filter needs cleaning" alert after you have cleaned the filter (same as the reset in the EWPE Smart app). It only ever writes 0, it can never raise the alert |
 | `sensor` Error code | Diagnostic, raw `AllErr` field |
 
 ## Installation
@@ -86,4 +87,4 @@ automation:
         data:
           message: "The dehumidifier filter needs cleaning."
 ```
-Note: after cleaning the filter, reset the alert in the EWPE Smart app; the sensor turns off by itself.
+Note: after cleaning the filter, press the **Reset filter alert** button (or reset it in the EWPE Smart app); the sensor turns off.
