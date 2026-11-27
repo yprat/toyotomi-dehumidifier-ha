@@ -33,18 +33,20 @@ Copy `custom_components/toyotomi_dehumidifier` into your Home Assistant `config/
 
 ## Setup
 1. Connect the dehumidifier to your Wi-Fi with the manufacturer's app (once).
-2. Give it a fixed IP (DHCP reservation in your router) and note its **MAC address**.
-3. Settings → Devices & services → Add integration → *Toyotomi Dehumidifier (local)* → enter IP and MAC.
+2. Give it a fixed IP (DHCP reservation in your router).
+3. Settings → Devices & services → Add integration → *Toyotomi Dehumidifier (local)*.
+   * The integration **scans the network automatically** (UDP broadcast on port 7000) and lists the dehumidifiers it finds. Pick yours.
+   * If nothing is found (for example the device is on another VLAN that Home Assistant has no interface in), choose *Enter IP address manually*. Only the IP is needed; the MAC address is read from the device.
 
 If the IP changes later (for example you move the device to another network/VLAN):
 Settings → Devices & services → the integration → ⋮ on the entry → **Reconfigure**.
 
 ## Network notes
-* Home Assistant must be able to reach the device on **UDP 7000** (unicast, no broadcast needed), so it also works across VLANs.
+* Home Assistant must be able to reach the device on **UDP 7000** (unicast). Only the optional auto-scan uses broadcast; once added, the integration works across VLANs with plain unicast.
 * The device keeps working with the manufacturer's app as before.
 
 ## Limitations
-* The MAC address is entered by hand (no auto-discovery yet).
+* Discovery uses UDP broadcast, so it only finds devices on a network that Home Assistant has an interface in. Otherwise use manual IP entry. No passive (DHCP) discovery yet.
 * Only the commands observed on the tested unit are sent (`Pow`, `Dwet`, `Dmod`, `WdSpd`); anything else is refused on purpose.
 * Polling every 30 s.
 
