@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Toyotomi dehumidifier",
+        "description": "Enter the local IP address and the MAC address of the dehumidifier (the MAC is printed in the router's device list, 12 hex digits, with or without colons).",
+        "data": { "host": "IP address", "mac": "MAC address" }
+      },
+      "reconfigure": {
+        "title": "Change IP address",
+        "data": { "host": "IP address" }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the dehumidifier on UDP port 7000. Check the IP address and that the device is on the same network.",
+      "invalid_mac": "The MAC address must be 12 hexadecimal digits."
+    },
+    "abort": {
+      "already_configured": "This dehumidifier is already configured.",
+      "reconfigure_successful": "The IP address was updated."
+    }
+  }
+}

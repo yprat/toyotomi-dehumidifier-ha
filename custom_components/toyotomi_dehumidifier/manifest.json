@@ -1,0 +1,11 @@
+{
+  "domain": "toyotomi_dehumidifier",
+  "name": "Toyotomi Dehumidifier (local)",
+  "codeowners": ["@yprat"],
+  "config_flow": true,
+  "documentation": "https://github.com/yprat/toyotomi-dehumidifier-ha",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/yprat/toyotomi-dehumidifier-ha/issues",
+  "requirements": [],
+  "version": "1.1.0"
+}
