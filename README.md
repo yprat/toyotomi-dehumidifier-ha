@@ -53,6 +53,9 @@ Settings → Devices & services → the integration → ⋮ on the entry → **R
 ## How it works
 The Gree "GCM" local protocol: a bind request encrypted with the well-known generic key returns a device key, which is then used for status reads and commands. The generic key and IV are public knowledge in the Gree open-source community and are not secrets.
 
+## Credits
+Built with the help of [Claude](https://claude.com) (Anthropic's AI assistant), then tested on a real device by the author.
+
 ## Disclaimer
 Unofficial; not affiliated with Toyotomi or Gree. Use at your own risk. Licensed under MIT.
 
