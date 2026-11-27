@@ -4,7 +4,7 @@ A local, cloud-free Home Assistant integration for Toyotomi dehumidifiers that u
 **EWPE / Gree Wi-Fi module** (the ones controlled with the "EWPE Smart" app). It talks to the
 device directly over your LAN (UDP port 7000, Gree GCM protocol). No account, no cloud.
 
-**Features:** on/off and target humidity, modes and fan speed, current humidity, and a **"Tank full" problem sensor that tells you when the water tank (bin) is full**, so you can empty it, or trigger an automation or notification.
+**Features:** on/off and target humidity, modes and fan speed, current humidity, and a **"Tank full" problem sensor that tells you when the water tank (bin) is full**, so you can empty it, plus a **"Filter clean needed" sensor** that mirrors the filter alert of the EWPE Smart app. Use them to trigger automations or notifications.
 
 > Tested on one unit only (Toyotomi dehumidifier, module reported as "EWPE Dehumidifier").
 > Other models may use different fields. Reports and pull requests are welcome.
@@ -19,6 +19,7 @@ device directly over your LAN (UDP port 7000, Gree GCM protocol). No account, no
 | `sensor` Humidity | Current relative humidity |
 | `sensor` Target humidity | Target as reported by the device (attributes show the raw values) |
 | `binary_sensor` Tank full | **On (problem) when the water tank/bin is full**, Off when OK. Use it for a notification, e.g. "Empty the dehumidifier" |
+| `binary_sensor` Filter clean needed | **On (problem) when the device asks for the filter to be cleaned** (field `Dfltr`), Off after you reset the alert in the EWPE Smart app. Shows *unknown* on models that do not report it |
 | `sensor` Error code | Diagnostic, raw `AllErr` field |
 
 ## Installation
@@ -66,3 +67,18 @@ automation:
         data:
           message: "The dehumidifier tank is full, please empty it."
 ```
+
+## Example: notify when the filter needs cleaning
+```yaml
+automation:
+  - alias: "Dehumidifier filter"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.toyotomi_filter_clean
+        to: "on"
+    action:
+      - service: notify.notify
+        data:
+          message: "The dehumidifier filter needs cleaning."
+```
+Note: after cleaning the filter, reset the alert in the EWPE Smart app; the sensor turns off by itself.

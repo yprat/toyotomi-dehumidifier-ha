@@ -55,10 +55,20 @@ class ToyotomiClient:
                     raise ValueError(f"Missing or invalid {key}")
             if data["DwatFul"] not in (0, 1) or not 0 <= data["DwatSen"] <= 100:
                 raise ValueError("Invalid water tank or humidity reading")
+            data["Dfltr"] = self._read_filter()
             return data
         except Exception:
             self.key = None
             raise
+
+    def _read_filter(self):
+        """Filter-clean flag (1 = needs cleaning). Optional: other models may not report it."""
+        try:
+            response = self._exchange({"cols": ["Dfltr"], "mac": self.mac, "t": "status"}, self.key)
+            value = response["dat"][0]
+            return value if value in (0, 1) else None
+        except Exception:
+            return None
 
     def command(self, values):
         # Allow only fields and values observed on this device.
