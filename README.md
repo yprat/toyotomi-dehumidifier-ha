@@ -85,6 +85,6 @@ automation:
     action:
       - service: notify.notify
         data:
-          message: "The dehumidifier filter needs cleaning."
+          message: "The dehumidifier filter needs cleaning. After you have cleaned it, press the Reset filter alert button."
 ```
 Note: after cleaning the filter, press the **Reset filter alert** button (or reset it in the EWPE Smart app); the sensor turns off.
