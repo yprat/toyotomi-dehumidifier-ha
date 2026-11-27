@@ -6,7 +6,7 @@ from homeassistant import config_entries
 from homeassistant.components.network import async_get_ipv4_broadcast_addresses
 
 from . import DOMAIN, ToyotomiClient
-from .discovery import scan
+from .discovery import DEHUMIDIFIER, OTHER, probe, scan
 
 MANUAL = "manual"
 
@@ -42,7 +42,13 @@ class ToyotomiFlow(config_entries.ConfigFlow, domain=DOMAIN):
         broadcasts = [str(a) for a in await async_get_ipv4_broadcast_addresses(self.hass)]
         found = await self.hass.async_add_executor_job(scan, broadcasts)
         configured = self._async_current_ids()
-        self._found = {mac: d for mac, d in found.items() if mac not in configured}
+        candidates = {mac: d for mac, d in found.items() if mac not in configured}
+        # keep only real dehumidifiers: other Gree devices (air conditioners) answer the scan too
+        self._found = {}
+        for mac, device in candidates.items():
+            kind = await self.hass.async_add_executor_job(probe, device["host"], mac)
+            if kind == DEHUMIDIFIER:
+                self._found[mac] = device
         if self._found:
             return await self.async_step_pick()
         return await self.async_step_manual()
@@ -80,9 +86,13 @@ class ToyotomiFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if not errors:
                 await self.async_set_unique_id(mac)
                 self._abort_if_unique_id_configured()
-                if await self._try_connect(host, mac):
+                kind = await self.hass.async_add_executor_job(probe, host, mac)
+                if kind == OTHER:
+                    errors["base"] = "not_dehumidifier"
+                elif await self._try_connect(host, mac):
                     return self.async_create_entry(title="Toyotomi", data={"host": host, "mac": mac})
-                errors["base"] = "cannot_connect"
+                else:
+                    errors["base"] = "cannot_connect"
         return self.async_show_form(step_id="manual", data_schema=vol.Schema({
             vol.Required("host"): str,
             vol.Optional("mac", default=""): str,

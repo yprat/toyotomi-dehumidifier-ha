@@ -23,6 +23,7 @@ class ToyotomiClient:
         self.host = host
         self.mac = mac.replace(":", "").replace("-", "").lower()
         self.key = None
+        self.timeout = 5
 
     def _exchange(self, body, key, index=0):
         encrypted = AESGCM(key).encrypt(IV, json.dumps(body).encode(), AAD)
@@ -31,7 +32,7 @@ class ToyotomiClient:
                    "pack": base64.b64encode(encrypted[:-16]).decode(),
                    "tag": base64.b64encode(encrypted[-16:]).decode()}
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
-            sock.settimeout(5)
+            sock.settimeout(self.timeout)
             sock.connect((self.host, 7000))
             sock.send(json.dumps(request).encode())
             raw = sock.recv(8192)

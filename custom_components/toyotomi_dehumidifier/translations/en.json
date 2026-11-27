@@ -26,7 +26,8 @@
     "error": {
       "cannot_connect": "Could not reach the dehumidifier on UDP port 7000. Check the IP address and that the device is on the same network.",
       "invalid_mac": "The MAC address must be 12 hexadecimal digits.",
-      "cannot_find_mac": "Could not read the MAC address from the device. Enter it manually (12 hex digits)."
+      "cannot_find_mac": "Could not read the MAC address from the device. Enter it manually (12 hex digits).",
+      "not_dehumidifier": "This device answers, but it is not a dehumidifier (for example an air conditioner)."
     },
     "abort": {
       "already_configured": "This dehumidifier is already configured.",

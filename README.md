@@ -35,7 +35,7 @@ Copy `custom_components/toyotomi_dehumidifier` into your Home Assistant `config/
 1. Connect the dehumidifier to your Wi-Fi with the manufacturer's app (once).
 2. Give it a fixed IP (DHCP reservation in your router).
 3. Settings → Devices & services → Add integration → *Toyotomi Dehumidifier (local)*.
-   * The integration **scans the network automatically** (UDP broadcast on port 7000) and lists the dehumidifiers it finds. Pick yours.
+   * The integration **scans the network automatically** (UDP broadcast on port 7000) and lists the dehumidifiers it finds. Pick yours. Other Gree/EWPE devices on the network (such as air conditioners) also answer the scan, so every device found is checked and only real dehumidifiers are listed: an air conditioner has no `Dwet`/`DwatSen`/`DwatFul` fields.
    * If nothing is found (for example the device is on another VLAN that Home Assistant has no interface in), choose *Enter IP address manually*. Only the IP is needed; the MAC address is read from the device.
 
 If the IP changes later (for example you move the device to another network/VLAN):

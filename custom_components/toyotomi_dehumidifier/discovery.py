@@ -7,7 +7,7 @@ import time
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from . import AAD, GENERIC_KEY, IV
+from . import AAD, GENERIC_KEY, IV, ToyotomiClient
 
 SCAN_PORT = 7000
 ECB_KEY = b"a3K8Bx%2r8Y7#xDh"  # public generic key used in scan replies of V1/V2 modules
@@ -55,3 +55,28 @@ def scan(targets, timeout=2.0):
                 found[mac.replace(":", "").lower()] = {
                     "host": addr[0], "model": info.get("hid") or info.get("model") or ""}
     return found
+
+
+DEHUMIDIFIER = "dehumidifier"
+OTHER = "other"
+
+
+def probe(host, mac):
+    """Tell a dehumidifier from other Gree devices (e.g. air conditioners).
+
+    Returns DEHUMIDIFIER, OTHER (answers, but has no dehumidifier fields) or None (no answer).
+    Devices answer unknown fields with an empty list, so an air conditioner returns no values
+    for the dehumidifier-only fields Dwet / DwatSen / DwatFul.
+    """
+    client = ToyotomiClient(host, mac)
+    client.timeout = 2
+    try:
+        client.bind()
+        response = client._exchange(
+            {"cols": ["Dwet", "DwatSen", "DwatFul"], "mac": client.mac, "t": "status"}, client.key)
+    except Exception:
+        return None
+    values = response.get("dat") or []
+    if len(values) == 3 and all(type(v) is int for v in values):
+        return DEHUMIDIFIER
+    return OTHER
