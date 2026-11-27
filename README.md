@@ -74,7 +74,7 @@ automation:
   - alias: "Dehumidifier filter"
     trigger:
       - platform: state
-        entity_id: binary_sensor.toyotomi_filter_clean
+        entity_id: binary_sensor.toyotomi_filter_clean_needed
         to: "on"
     action:
       - service: notify.notify
